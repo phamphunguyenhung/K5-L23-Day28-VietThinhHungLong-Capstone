@@ -1,0 +1,47 @@
+                                                        List of databases
+   Name    |    Owner    | Encoding | Locale Provider |  Collate   |   Ctype    | ICU Locale | ICU Rules |   Access privileges   
+-----------+-------------+----------+-----------------+------------+------------+------------+-----------+-----------------------
+ agent     | agent_state | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ airflow   | airflow     | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ capstone  | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =Tc/postgres         +
+           |             |          |                 |            |            |            |           | postgres=CTc/postgres+
+           |             |          |                 |            |            |            |           | cdc=c/postgres       +
+           |             |          |                 |            |            |            |           | ingest=c/postgres    +
+           |             |          |                 |            |            |            |           | agent_app=c/postgres
+ langfuse  | langfuse    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ litellm   | litellm     | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ postgres  | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ template0 | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/postgres          +
+           |             |          |                 |            |            |            |           | postgres=CTc/postgres
+ template1 | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/postgres          +
+           |             |          |                 |            |            |            |           | postgres=CTc/postgres
+(8 rows)
+
+                              List of roles
+  Role name  |                         Attributes                         
+-------------+------------------------------------------------------------
+ agent_app   | 
+ agent_state | 
+ airflow     | 
+ cdc         | Replication
+ ingest      | 
+ langfuse    | 
+ litellm     | 
+ postgres    | Superuser, Create role, Create DB, Replication, Bypass RLS
+
+                             List of installed extensions
+  Name   | Version |   Schema   |                     Description                      
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 0.8.7   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+      pubname      
+-------------------
+ day28_publication
+(1 row)
+
+ wal_level 
+-----------
+ logical
+(1 row)

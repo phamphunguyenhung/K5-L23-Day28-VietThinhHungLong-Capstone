@@ -1,0 +1,39 @@
+# Secrets & environment
+.env
+.llm.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Local models & large artifacts
+models/
+*.bin
+*.safetensors
+*.onnx
+
+# Work orchestration (internal)
+.work/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+.venv_*/
+*.egg-info/
+
+# Docker / Data volumes
+pgdata/
+minio_data/
+qdrant_data/
+kafka_data/
+clickhouse_data/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

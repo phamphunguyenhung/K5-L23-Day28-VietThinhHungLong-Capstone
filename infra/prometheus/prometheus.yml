@@ -1,0 +1,61 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files:
+  - "slo.yaml"
+
+scrape_configs:
+  - job_name: agent-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["agent-api:28101"]
+
+  - job_name: litellm
+    # Trailing slash is required to avoid 307 redirect from LiteLLM
+    metrics_path: /metrics/
+    static_configs:
+      - targets: ["litellm:4000"]
+
+  - job_name: mcp-data
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mcp-data:28112"]
+
+  - job_name: mcp-knowledge
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mcp-knowledge:28113"]
+
+  - job_name: mcp-actions
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mcp-actions:28114"]
+
+  - job_name: pipeline
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["pipeline:28116"]
+
+  - job_name: research-agent
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["research-agent:28111"]
+
+  - job_name: sandbox-runner
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["sandbox-runner:8090"]
+
+  - job_name: qdrant
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials: "${QDRANT_API_KEY}"
+    static_configs:
+      - targets: ["qdrant:6333"]
+
+  - job_name: prometheus
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["localhost:9090"]

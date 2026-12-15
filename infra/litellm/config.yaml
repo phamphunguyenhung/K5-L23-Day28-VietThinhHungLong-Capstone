@@ -1,0 +1,44 @@
+# @status: ACTIVE_SSOT
+# @ttl: permanent
+# @owner: agent-06
+# @created: 2026-12-15
+# @expires: never
+
+model_list:
+  - model_name: llm
+    litellm_params:
+      model: os.environ/LLM_MODEL
+      api_key: os.environ/LLM_API_KEY
+      # api_base: os.environ/LLM_API_BASE  # optional for custom OpenAI-compatible endpoints
+
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://vllm-embedding:8000/v1
+      api_key: dummy-local
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  callbacks: ["prometheus", "langfuse_otel"]
+  drop_params: true
+
+mcp_servers:
+  mcp_data:
+    url: "http://mcp-data:28112/mcp"
+    transport: "http"
+    auth_type: "bearer_token"
+  mcp_knowledge:
+    url: "http://mcp-knowledge:28113/mcp"
+    transport: "http"
+    auth_type: "bearer_token"
+  mcp_actions:
+    url: "http://mcp-actions:28114/mcp"
+    transport: "http"
+    auth_type: "bearer_token"
