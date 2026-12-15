@@ -19,6 +19,8 @@ from docker.errors import DockerException, NotFound
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 from pydantic import BaseModel, Field
+from requests.exceptions import ConnectionError as RequestsConnectionError
+from requests.exceptions import ReadTimeout as RequestsReadTimeout
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("sandbox-runner")
@@ -50,17 +52,30 @@ def get_docker_client() -> docker.DockerClient:
 
 
 def _configured_runtime() -> str:
-    """Return 'runsc' only when explicitly configured; otherwise 'runc'."""
-    return "runsc" if SANDBOX_RUNTIME == "runsc" else "runc"
+    """Resolve container runtime: explicit 'runsc'/'runc', or auto-detect gVisor when 'auto'."""
+    mode = (SANDBOX_RUNTIME or "runc").strip().lower()
+    if mode == "runsc":
+        return "runsc"
+    if mode == "auto":
+        try:
+            runtimes = get_docker_client().info().get("Runtimes") or {}
+            if "runsc" in runtimes:
+                return "runsc"
+        except Exception as exc:
+            logger.debug("Runtime auto-detection fell back to runc: %s", exc)
+    return "runc"
 
 
 def verify_sandbox_token(authorization: str | None = Header(default=None)) -> None:
     """Verify Bearer SANDBOX_TOKEN using constant-time comparison (fail-closed)."""
     if not SANDBOX_TOKEN:
         raise HTTPException(status_code=503, detail="Sandbox token is not configured")
-    if not authorization or not authorization.startswith("Bearer "):
+    if not authorization:
         raise HTTPException(status_code=401, detail="Missing bearer token")
-    token = authorization[len("Bearer ") :].strip()
+    parts = authorization.strip().split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
+        raise HTTPException(status_code=401, detail="Missing bearer token")
+    token = parts[1].strip()
     if not hmac.compare_digest(token.encode("utf-8"), SANDBOX_TOKEN.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Invalid bearer token")
 
@@ -119,7 +134,13 @@ def run_code(req: RunRequest) -> RunResponse:
         "memswap_limit": "128m",
         "nano_cpus": 500_000_000,
         "user": "65534:65534",
-        "tmpfs": {"/tmp": "rw,noexec,nosuid,size=16m"},
+        "tmpfs": {"/tmp": "rw,noexec,nosuid,nodev,size=16m"},
+        "environment": {
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "HOME": "/tmp",
+            "TMPDIR": "/tmp",
+        },
+        "labels": {"managed-by": "day28-sandbox-runner"},
         "detach": True,
     }
     if runtime == "runsc":
@@ -140,7 +161,7 @@ def run_code(req: RunRequest) -> RunResponse:
         try:
             wait_res = container.wait(timeout=SANDBOX_TIMEOUT)
             exit_code = int(wait_res.get("StatusCode", 1))
-        except Exception:
+        except (RequestsReadTimeout, RequestsConnectionError, TimeoutError):
             timed_out = True
             exit_code = 137
             try:
